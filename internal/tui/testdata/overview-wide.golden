@@ -1,0 +1,11 @@
+codex-agents · all folders
+
+  AGENT         WRITER    SESSION                         UPDATED  ID
+[/workspace/current]
+> Needs input   CLI       duplicate                       2m       123e4567
+  ~Idle         None      323e4567-e89b-12d3-a456-426614… 2d       323e4567
+  ?Unknown      Unknown   duplicate                       1h       223e4567
+[/workspace/other]
+  ~Working      Managed   other preview                   now      423e4567
+
+↑/↓ move  Enter open  Ctrl+A folders  Ctrl+R rename  Ctrl+X close  / search  R refresh  Esc quit

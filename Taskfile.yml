@@ -1,0 +1,76 @@
+version: "3"
+
+vars:
+  GO_PACKAGES: ./...
+
+tasks:
+  fmt:
+    desc: Format Go and Markdown files
+    cmds:
+      - gofmt -w $(find . -type f -name '*.go' -not -path './.git/*' -not -path './.serena/*')
+      - sh scripts/format-markdown.sh
+
+  fmt:check:
+    desc: Verify Go and Markdown formatting without changing files
+    cmds:
+      - test -z "$(gofmt -l $(find . -type f -name '*.go' -not -path './.git/*' -not -path './.serena/*'))"
+      - sh scripts/check-markdown.sh
+
+  lint:
+    desc: Run Go vet, static analysis, and Markdown checks
+    cmds:
+      - go vet {{.GO_PACKAGES}}
+      - staticcheck {{.GO_PACKAGES}}
+      - sh scripts/check-markdown.sh
+
+  test:
+    desc: Run platform-independent unit and contract tests
+    cmds:
+      - go test {{.GO_PACKAGES}}
+
+  test:race:
+    desc: Run race-enabled tests for concurrent packages
+    cmds:
+      - go test -race -tags=integration ./internal/appserver ./internal/client ./internal/process ./internal/protocol ./internal/runtime ./internal/session ./internal/supervisor ./internal/pty ./internal/tui
+
+  test:integration:
+    desc: Run integration tests for the current platform
+    cmds:
+      - go test -tags=integration {{.GO_PACKAGES}}
+
+  test:e2e:
+    desc: Run end-to-end tests with isolated helpers
+    cmds:
+      - go test -tags=e2e {{.GO_PACKAGES}}
+
+  test:stress:
+    desc: Repeat lifecycle recovery fixtures under the race detector
+    cmds:
+      - go test -race -tags=integration -count=2 -run TestManagedVerticalSliceThirtyCycles ./internal/client
+      - go test -race -tags=integration -count=3 -run 'Test(BrokerConcurrentStartDetachReattachAndExit|DaemonReconnectResetsIdleShutdown|DaemonCanRestartCleanlyAfterIdleShutdown)' ./internal/supervisor
+      - go test -race -count=5 -run TestServiceReconnectRestartsAuthoritativePagination ./internal/appserver
+      - go test -race -count=5 -run 'TestAttachedTerminal.*(Detaches|Returns)' ./internal/tui
+
+  test:fuzz:
+    desc: Exercise release-critical parsers and reducers with bounded fuzzing
+    cmds:
+      - go test -parallel=1 -run='^$' -fuzz=FuzzDecodeControl -fuzztime=1s ./internal/protocol
+      - go test -parallel=1 -run='^$' -fuzz=FuzzThreadListCatalogDecoder -fuzztime=1s ./internal/appserver
+      - go test -parallel=1 -run='^$' -fuzz=FuzzReduceAgentStateAlwaysReturnsClosedEnums -fuzztime=1s ./internal/session
+
+  smoke:pty:
+    desc: Manually review detach and reattach with a real Codex TUI
+    cmds:
+      - go run -tags=manual ./internal/testkit/cmd/pty-smoke -- {{.CLI_ARGS}}
+
+  verify:
+    desc: Run the release verification gate
+    cmds:
+      - task: fmt:check
+      - task: lint
+      - task: test
+      - task: test:race
+      - task: test:integration
+      - task: test:e2e
+      - task: test:stress
+      - task: test:fuzz

@@ -1,0 +1,12 @@
+{
+  "version": "0.151.0",
+  "stableMethods": {
+    "initialize": true,
+    "initialized": true,
+    "thread/list": true,
+    "thread/read": true,
+    "thread/name/set": true,
+    "thread/turns/list": true
+  },
+  "threadFields": ["id", "name", "preview", "cwd", "createdAt", "updatedAt", "recencyAt", "modelProvider", "source", "status", "turns"]
+}

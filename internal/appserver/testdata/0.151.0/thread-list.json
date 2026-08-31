@@ -1,0 +1,20 @@
+{
+  "data": [
+    {
+      "id": "323e4567-e89b-12d3-a456-426614174000",
+      "name": null,
+      "preview": "current fixture",
+      "cwd": "/workspace/current",
+      "createdAt": 500,
+      "updatedAt": 600,
+      "recencyAt": 650,
+      "modelProvider": "openai",
+      "source": { "custom": "future-host" },
+      "status": { "type": "futureStatus", "futureFlag": true },
+      "turns": [],
+      "futureField": { "nested": true }
+    }
+  ],
+  "nextCursor": null,
+  "backwardsCursor": "ignored"
+}

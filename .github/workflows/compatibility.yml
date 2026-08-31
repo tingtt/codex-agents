@@ -1,0 +1,43 @@
+name: Codex compatibility
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "23 5 * * 1"
+
+permissions:
+  contents: read
+
+jobs:
+  stable-contract:
+    name: Codex ${{ matrix.codex }} (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os:
+          - macos-14
+          - ubuntu-24.04
+        codex:
+          - 0.147.0
+          - 0.151.0
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install pinned Codex CLI
+        run: npm install --global "@openai/codex@${{ matrix.codex }}"
+      - name: Verify isolated app-server contract
+        run: |
+          codex --version
+          CODEX_AGENTS_CODEX_BIN="$(command -v codex)" go test -count=1 -tags=e2e -run TestInstalledCodexStableCatalogHandshake ./internal/appserver
+      - name: Verify clean codex-agents build discovers Codex
+        run: |
+          mkdir -p "$RUNNER_TEMP/codex-agents-bin"
+          go build -trimpath -o "$RUNNER_TEMP/codex-agents-bin/codex-agents" ./cmd/codex-agents
+          "$RUNNER_TEMP/codex-agents-bin/codex-agents" --version

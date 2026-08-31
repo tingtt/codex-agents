@@ -1,0 +1,16 @@
+{
+  "data": [
+    {
+      "id": "123e4567-e89b-12d3-a456-426614174000",
+      "name": "duplicate",
+      "cwd": "/workspace/one",
+      "createdAt": 100,
+      "updatedAt": 300,
+      "modelProvider": "openai",
+      "source": "cli",
+      "status": { "type": "notLoaded" },
+      "turns": []
+    }
+  ],
+  "nextCursor": "page-2"
+}
