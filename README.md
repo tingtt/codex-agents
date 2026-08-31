@@ -94,4 +94,4 @@ Agent と Writer は別の観測軸です。
 - writer ownership は private lock layout の read-only observation に依存する。未知の layout は `Unknown` として操作を無効化する。
 - enhanced keyboard protocol は無効化し、承認済みの legacy `Ctrl+]` detach を維持する。
 
-設計と検証境界は [DesignDoc](DesignDoc.md)、実装 evidence は [ImplementationPlan](ImplementationPlan.md)、release 判断は [release checklist](docs/release-checklist.ja.md) を参照してください。
+release の作成手順は [Contributing](CONTRIBUTING.md) を参照してください。
